@@ -144,9 +144,8 @@ async function send(text){
       $('send').disabled=false;
       save();
     }
-}
+   }
 
-  }
   $('chatForm').addEventListener('submit',e=>{e.preventDefault();send(promptBox.value);});
   promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(promptBox.value);}});
   promptBox.addEventListener('input',()=>{promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,140)+'px';});
