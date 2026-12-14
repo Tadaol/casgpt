@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11111b">
+  <title>CasGPT — Your AI, your universe</title>
+  <style>
+    :root{--bg:#101019;--panel:#171724;--panel2:#202033;--line:#2c2b43;--text:#f5f3ff;--muted:#aaa7c2;--purple:#9877ff;--blue:#63c7ff}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 70% -15%,#302052 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    button,textarea{font:inherit} button{cursor:pointer}
+    .app{display:flex;min-height:100vh}.sidebar{width:260px;background:#12121d;border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:18px}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;letter-spacing:-.5px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--blue));display:grid;place-items:center;color:#100d20;font-weight:900;font-size:21px;box-shadow:0 6px 24px #8e6bff55}
+    .new-chat{border:1px solid #494265;background:#242039;color:white;padding:11px 13px;border-radius:13px;text-align:left}.new-chat:hover{background:#30284b}
+    .side-label{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:#817d9b;font-weight:700;margin:2px 0}
+    .history{display:flex;flex-direction:column;gap:5px;overflow:auto}.history button{border:0;background:transparent;color:var(--muted);padding:9px 10px;text-align:left;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history button.active,.history button:hover{background:var(--panel2);color:white}
+    .side-bottom{margin-top:auto;color:#85819e;font-size:12px}.side-bottom strong{color:#d8d2ff}
+    .main{flex:1;display:flex;flex-direction:column;min-width:0}.topbar{height:68px;border-bottom:1px solid #29283a;display:flex;align-items:center;justify-content:space-between;padding:0 25px;background:#11111b99;backdrop-filter:blur(12px)}
+    .model{color:#d9d3f5;font-weight:650}.status{font-size:12px;color:#a9e8c2;background:#193326;padding:5px 9px;border-radius:20px}
+    .content{width:min(820px,100%);margin:0 auto;padding:34px 22px 150px;flex:1}.welcome{text-align:center;padding:11vh 0 25px}.orb{width:68px;height:68px;border-radius:23px;margin:0 auto 22px;background:linear-gradient(140deg,#9b79ff,#4cbce9);display:grid;place-items:center;color:#11101b;font-size:34px;font-weight:900;box-shadow:0 12px 45px #8661ff55}
+    h1{font-size:clamp(34px,6vw,53px);line-height:1.06;letter-spacing:-2px;margin:0 0 13px}.gradient{background:linear-gradient(90deg,#c5aaff,#70d4ff);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:var(--muted);font-size:16px}
+    .suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:30px auto 0;max-width:610px}.suggestion{border:1px solid var(--line);background:#191927;color:#e6e1fb;padding:14px;border-radius:14px;text-align:left}.suggestion:hover{border-color:#7963bd;background:#211d34}.suggestion small{display:block;color:#928eaa;margin-top:3px}
+    .messages{display:flex;flex-direction:column;gap:22px;padding:12px 0 30px}.message{display:flex;gap:12px;align-items:flex-start}.avatar{flex:0 0 32px;height:32px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:13px;background:#30254b;color:#cdbdff}.message.user .avatar{background:#243d50;color:#a9e1ff}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;padding:5px 0;color:#eeeafa}.message.user .bubble{background:#242337;border:1px solid #34324b;padding:11px 14px;border-radius:15px;max-width:85%}.message .who{font-size:12px;color:#9a95b5;margin-bottom:3px;font-weight:700}
+    .composer-wrap{position:fixed;bottom:0;left:260px;right:0;padding:22px;background:linear-gradient(transparent,#101019 28%)}.composer{max-width:780px;margin:auto;border:1px solid #48425f;background:#1b1a2a;border-radius:19px;padding:12px 13px 10px;box-shadow:0 12px 45px #0006}.composer textarea{width:100%;resize:none;min-height:28px;max-height:140px;background:transparent;border:0;outline:0;color:white;padding:3px 4px}.composer textarea::placeholder{color:#85819e}.compose-bottom{display:flex;justify-content:space-between;align-items:center;color:#817d9a;font-size:11px}.send{border:0;border-radius:11px;background:linear-gradient(135deg,#a184ff,#65caff);color:#11101b;font-weight:900;width:35px;height:35px;font-size:18px}.send:disabled{opacity:.4;cursor:not-allowed}
+    .notice{text-align:center;color:#77738e;font-size:11px;margin-top:9px}.mobile-menu{display:none;border:0;background:transparent;color:white;font-size:21px}
+    @media(max-width:700px){.sidebar{position:fixed;z-index:5;inset:0 auto 0 0;transform:translateX(-105%);transition:transform .2s;width:275px;box-shadow:20px 0 60px #0008}.sidebar.open{transform:translateX(0)}.mobile-menu{display:block}.topbar{padding:0 15px;height:60px}.composer-wrap{left:0;padding:12px 12px 18px}.content{padding:24px 16px 135px}.welcome{padding:9vh 0 15px}.suggestions{grid-template-columns:1fr}.status{font-size:10px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="logo">C</div> CasGPT</div>
+    <button class="new-chat" id="newChat">＋ &nbsp; New chat</button>
+    <div><div class="side-label">Your conversations</div><div class="history" id="history"></div></div>
+    <div class="side-bottom"><strong>CasGPT</strong> · Zero-dollar edition<br>Made with big ideas and good vibes.</div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menu" aria-label="Open menu">☰</button><span class="model">CasGPT <span style="color:#8e88a8;font-weight:400">· Preview</span></span></div>
+      <span class="status">● Demo mode</span>
+    </header>
+    <section class="content">
+      <div class="welcome" id="welcome">
+        <div class="orb">C</div>
+        <h1>Your AI.<br><span class="gradient">Your universe.</span></h1>
+        <div class="sub">A little brainpower. A little personality. A lot of possibilities.</div>
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="Give me three creative ideas for a new project.">💡 &nbsp;Brainstorm something<small>Turn a random thought into a plan</small></button>
+          <button class="suggestion" data-prompt="Teach me something interesting in a simple way.">🧠 &nbsp;Teach me something<small>Make a tricky topic easy</small></button>
+          <button class="suggestion" data-prompt="Help me make a simple website.">💻 &nbsp;Build something<small>Let's make an idea real</small></button>
+          <button class="suggestion" data-prompt="Tell me a genuinely funny joke.">😂 &nbsp;Make me laugh<small>Deploy the questionable humor</small></button>
+        </div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+<div class="composer-wrap">
+  <form class="composer" id="chatForm">
+    <textarea id="prompt" rows="1" placeholder="Message CasGPT..." aria-label="Message CasGPT"></textarea>
+    <div class="compose-bottom"><span>Enter to send · Shift + Enter for a new line</span><button class="send" id="send" aria-label="Send message">↑</button></div>
+  </form>
+  <div class="notice">CasGPT preview · Demo replies for now. Real AI connection comes next.</div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const promptBox = $('prompt'), messagesEl = $('messages'), welcome = $('welcome');
+  let chats = [], current = null;
+  try { chats = JSON.parse(localStorage.getItem('casgpt-chats') || '[]'); } catch { chats = []; }
+  function save(){ localStorage.setItem('casgpt-chats', JSON.stringify(chats)); renderHistory(); }
+  function newChat(){ current = {id:Date.now(),title:'New conversation',messages:[]}; chats.unshift(current); welcome.style.display=''; renderMessages(); save(); $('sidebar').classList.remove('open'); promptBox.focus(); }
+  function renderHistory(){
+    $('history').innerHTML='';
+    chats.forEach(chat => { const b=document.createElement('button'); b.textContent='✧  '+chat.title; b.className=current && current.id===chat.id?'active':''; b.onclick=()=>{current=chat;renderMessages();$('sidebar').classList.remove('open');}; $('history').appendChild(b); });
+  }
+  function addMessage(role,text){
+    const wrap=document.createElement('div'); wrap.className='message '+role;
+    const avatar=document.createElement('div'); avatar.className='avatar'; avatar.textContent=role==='user'?'YOU':'C';
+    const body=document.createElement('div'); const who=document.createElement('div'); who.className='who'; who.textContent=role==='user'?'YOU':'CASGPT';
+    const bubble=document.createElement('div'); bubble.className='bubble'; bubble.textContent=text;
+    body.append(who,bubble);wrap.append(avatar,body);messagesEl.appendChild(wrap);return bubble;
+  }
+  function renderMessages(){
+    messagesEl.innerHTML=''; welcome.style.display=current && current.messages.length?'none':'';
+    if(current) current.messages.forEach(m=>addMessage(m.role,m.text));
+    renderHistory();
+  }
+  function demoReply(text){
+    const t=text.toLowerCase();
+    if(t.includes('joke')) return "Why did the computer go to therapy? It had too many bytes of emotional baggage. 😭\n\nI'll be here all week. Unfortunately.";
+    if(t.includes('website')||t.includes('code')||t.includes('build')) return "Ooo, we're building things? 🔥\n\nTell me what you want the website to do, who it's for, and what style you're imagining. I'll help break it into small steps.\n\n(Quick heads-up: I'm running in demo mode right now, so my replies are sample responses—not a live AI model yet.)";
+    if(t.includes('idea')||t.includes('brainstorm')) return "Let's cook. 💡\n\n1. A tiny website that solves one annoying everyday problem.\n2. A personal dashboard for goals, notes, and projects.\n3. A community challenge where people learn one new skill each week.\n\nPick one and we can turn it into a real plan.";
+    if(t.includes('teach')||t.includes('explain')) return "Absolutely. 😎\n\nTell me the topic and I'll explain it in plain English, one step at a time—with examples and zero unnecessary textbook drama.\n\nTiny steps still move you forward.";
+    return "Yo! Thanks for trying CasGPT. ✨\n\nI'm currently the preview version, so these are demo replies. The next upgrade is connecting a real AI model so I can answer your questions for real.\n\nFor now, tell me what you'd love CasGPT to be able to do!";
+  }
+  function send(text){
+    text=text.trim(); if(!text)return;
+    if(!current)newChat();
+    current.messages.push({role:'user',text}); if(current.messages.length===1)current.title=text.slice(0,28)+(text.length>28?'…':'');
+    welcome.style.display='none'; addMessage('user',text); promptBox.value='';promptBox.style.height='auto';$('send').disabled=true;
+    const typing=addMessage('assistant','CasGPT is thinking…');
+    setTimeout(()=>{const reply=demoReply(text);typing.textContent=reply;current.messages.push({role:'assistant',text:reply});$('send').disabled=false;save();},650);
+    save();
+  }
+  $('chatForm').addEventListener('submit',e=>{e.preventDefault();send(promptBox.value);});
+  promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(promptBox.value);}});
+  promptBox.addEventListener('input',()=>{promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,140)+'px';});
+  $('newChat').onclick=newChat; $('menu').onclick=()=>$('sidebar').classList.toggle('open');
+  document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>send(b.dataset.prompt));
+  if(chats.length){current=chats[0];renderMessages();}else renderHistory();
+})();
+</script>
+</body>
+</html>
